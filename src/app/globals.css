@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-bg: rgb(255, 248, 240);
+  --color-accent-clay: rgb(192, 133, 82);
+  --color-secondary-sage: rgba(140, 90, 60, 0.25);
+  --color-muted-slate: rgb(140, 90, 60);
+  --color-dark-charcoal: rgb(75, 46, 43);
+
+  --font-tasa: "TASA Explorer", sans-serif;
+  --font-basic: "Basic", sans-serif;
+}
+
+/* Custom premium scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgb(255, 248, 240);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 90, 60, 0.25);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(140, 90, 60);
+}
+
+/* Custom typography defaults */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-tasa);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+body {
+  font-family: var(--font-basic);
+  background-color: rgb(255, 248, 240);
+  color: rgb(75, 46, 43);
+}
+
+/* Zero-jank GPU force will-change */
+.will-change-transform-opacity {
+  will-change: transform, opacity;
+}
+
+/* Selection custom color */
+::selection {
+  background-color: rgb(192, 133, 82);
+  color: rgb(75, 46, 43);
+}

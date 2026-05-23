@@ -19,8 +19,25 @@ const btsImages = [
   "https://images.unsplash.com/photo-1579168128521-2f3b9e43685f?q=80&w=900", // Color grading
 ];
 
-const SafeImage = ({ src }: { src: string }) => {
+const fallbackImages = [
+  "https://picsum.photos/id/250/600/800", // Autofocus Camera Lens
+  "https://picsum.photos/id/26/600/800",  // Retro Camera
+  "https://picsum.photos/id/367/600/800", // Tripod Cam
+  "https://picsum.photos/id/454/600/800", // Audio Console
+  "https://picsum.photos/id/96/600/800",  // Tech/Keys
+  "https://picsum.photos/id/1062/600/800", // Glassware
+  "https://picsum.photos/id/3/600/800",    // Tech Desk
+  "https://picsum.photos/id/48/600/800",   // Design Concept
+  "https://picsum.photos/id/201/600/800",  // Aperture View
+  "https://picsum.photos/id/225/600/800",  // Studio Light
+  "https://picsum.photos/id/1059/600/800", // Cinematic Glass
+  "https://picsum.photos/id/1084/600/800", // Environmental
+];
+
+const SafeImage = ({ src, fallbackSrc }: { src: string; fallbackSrc: string }) => {
   const [isLoaded, setIsLoaded] = useState(false);
+  const [imgSrc, setImgSrc] = useState(src);
+  const [hasError, setHasError] = useState(false);
 
   return (
     <div className="relative w-full h-full">
@@ -39,9 +56,15 @@ const SafeImage = ({ src }: { src: string }) => {
       
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`${src}`}
+        src={imgSrc}
         alt="BTS Studio Layout"
         onLoad={() => setIsLoaded(true)}
+        onError={() => {
+          if (!hasError) {
+            setHasError(true);
+            setImgSrc(fallbackSrc); // Fallback to highly reliable public CDN image!
+          }
+        }}
         className="pointer-events-none object-cover w-full h-full transition-opacity duration-700 ease-out"
         style={{
           opacity: isLoaded ? 1 : 0,
@@ -53,19 +76,20 @@ const SafeImage = ({ src }: { src: string }) => {
 
 type ColumnProps = {
   images: string[];
+  fallbacks: string[];
   y: MotionValue<number>;
   className?: string;
 };
 
-const Column = ({ images, y, className = "" }: ColumnProps) => {
+const Column = ({ images, fallbacks, y, className = "" }: ColumnProps) => {
   return (
     <motion.div
-      className={`relative flex w-full sm:w-1/2 md:w-1/3 lg:w-1/4 min-w-[220px] flex-col gap-[2vw] ${className}`}
+      className={`relative flex flex-col gap-[3vw] sm:gap-[2vw] ${className}`}
       style={{ y }}
     >
       {images.map((src, i) => (
         <div key={i} className="relative w-full aspect-[3/4] overflow-hidden rounded-[20px] shadow-xl border border-[rgba(192,133,82,0.15)] bg-[rgba(140,90,60,0.03)]">
-          <SafeImage src={src} />
+          <SafeImage src={src} fallbackSrc={fallbacks[i]} />
           {/* Soft vignette overlay */}
           <div className="absolute inset-0 bg-gradient-to-t from-[rgba(75,46,43,0.25)] to-transparent pointer-events-none z-[2]"></div>
         </div>
@@ -77,6 +101,7 @@ const Column = ({ images, y, className = "" }: ColumnProps) => {
 export default function BehindTheMagic() {
   const gallery = useRef<HTMLDivElement>(null);
   const [dimension, setDimension] = useState({ width: 0, height: 0 });
+  const [isMobile, setIsMobile] = useState(false);
 
   const { scrollYProgress } = useScroll({
     target: gallery,
@@ -84,17 +109,25 @@ export default function BehindTheMagic() {
   });
 
   const { height } = dimension;
+  
+  // Responsive speed parameters based on viewport widths
+  const speed1 = isMobile ? height * 0.45 : height * 2.0;
+  const speed2 = isMobile ? height * 0.75 : height * 3.3;
+  const speed3 = height * 1.25;
+  const speed4 = height * 3.0;
+
   // Unique speed transforms per column for aggressive parallax
-  const y = useTransform(scrollYProgress, [0, 1], [0, height * 2]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, height * 3.3]);
-  const y3 = useTransform(scrollYProgress, [0, 1], [0, height * 1.25]);
-  const y4 = useTransform(scrollYProgress, [0, 1], [0, height * 3.0]);
+  const y = useTransform(scrollYProgress, [0, 1], [0, speed1]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, speed2]);
+  const y3 = useTransform(scrollYProgress, [0, 1], [0, speed3]);
+  const y4 = useTransform(scrollYProgress, [0, 1], [0, speed4]);
 
   useEffect(() => {
     // We strictly use the global Lenis already initialized in SmoothScroll.tsx
     // to prevent jitter, duplicate loop registrations, or scroll hijacking.
     const resize = () => {
       setDimension({ width: window.innerWidth, height: window.innerHeight });
+      setIsMobile(window.innerWidth < 768);
     };
 
     window.addEventListener("resize", resize);
@@ -143,39 +176,43 @@ export default function BehindTheMagic() {
 
       {/* ── Parallax Gallery Area ── */}
       <div className="relative w-full">
-        <ProgressiveBlur position="top" backgroundColor="rgb(255, 248, 240)" height="15vh" zIndex={20} />
+        <ProgressiveBlur position="top" backgroundColor="rgb(255, 248, 240)" height="10vh" zIndex={20} />
         
         <div
           ref={gallery}
-          className="relative box-border flex h-[175vh] gap-[2vw] overflow-hidden bg-[#FFF8F0] px-[2vw] py-0"
+          className="relative box-border flex h-[90vh] sm:h-[175vh] gap-[3vw] sm:gap-[2vw] overflow-hidden bg-[#FFF8F0] px-[3vw] sm:px-[2vw] py-0"
         >
           {/* Column 1 (Visible all) */}
           <Column 
             images={[btsImages[0], btsImages[1], btsImages[2]]} 
+            fallbacks={[fallbackImages[0], fallbackImages[1], fallbackImages[2]]}
             y={y} 
-            className="top-[-45%]" 
+            className="top-[-12%] sm:top-[-45%] w-[calc(50%-1.5vw)] md:w-1/3 lg:w-1/4" 
           />
           {/* Column 2 (Visible all) */}
           <Column 
             images={[btsImages[3], btsImages[4], btsImages[5]]} 
+            fallbacks={[fallbackImages[3], fallbackImages[4], fallbackImages[5]]}
             y={y2} 
-            className="top-[-95%]" 
+            className="top-[-22%] sm:top-[-95%] w-[calc(50%-1.5vw)] md:w-1/3 lg:w-1/4" 
           />
           {/* Column 3 (Hidden on mobile to save layout squish, visible tablet+) */}
           <Column 
             images={[btsImages[6], btsImages[7], btsImages[8]]} 
+            fallbacks={[fallbackImages[6], fallbackImages[7], fallbackImages[8]]}
             y={y3} 
-            className="top-[-45%] hidden md:flex" 
+            className="top-[-45%] hidden md:flex md:w-1/3 lg:w-1/4" 
           />
           {/* Column 4 (Hidden on tablet/mobile, visible desktop+) */}
           <Column 
             images={[btsImages[9], btsImages[10], btsImages[11]]} 
+            fallbacks={[fallbackImages[9], fallbackImages[10], fallbackImages[11]]}
             y={y4} 
-            className="top-[-75%] hidden lg:flex" 
+            className="top-[-75%] hidden lg:flex lg:w-1/4" 
           />
         </div>
 
-        <ProgressiveBlur position="bottom" backgroundColor="rgb(255, 248, 240)" height="25vh" zIndex={20} />
+        <ProgressiveBlur position="bottom" backgroundColor="rgb(255, 248, 240)" height="15vh" zIndex={20} />
       </div>
 
       {/* ── Bottom CTA ── */}
